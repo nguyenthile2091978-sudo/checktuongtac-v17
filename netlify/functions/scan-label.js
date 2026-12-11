@@ -75,7 +75,7 @@ exports.handler = async function (event) {
     };
   }
 
-  const model = (process.env.GEMINI_MODEL || "gemini-2.5-flash").trim();
+  const model = (process.env.GEMINI_MODEL || "gemini-3.5").trim();
 
   const prompt = [
     "Bạn là trợ lý dược lâm sàng hỗ trợ trích xuất tên thành phần từ ảnh chụp toa thuốc, vỉ thuốc, nhãn thực phẩm bảo vệ sức khỏe (TPBVSK), trà thảo mộc hoặc đơn bài thuốc Y học cổ truyền (YHCT) tại Việt Nam.",
