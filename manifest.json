@@ -1,0 +1,26 @@
+{
+  "name": "NORTH STAR — Tra cứu tương tác Thuốc & Dược liệu",
+  "short_name": "NS Check",
+  "description": "Nền tảng tra cứu tương tác thuốc hóa dược, dược liệu, TPBVSK và bài thuốc YHCT cho bệnh nhân THA & ĐTĐ2.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F6F8FB",
+  "theme_color": "#0B3B6E",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
