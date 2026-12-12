@@ -2556,23 +2556,24 @@
     margin-right: 4px;
   }
 
-  /* Sound Toggle Button in Topbar */
+  /* Sound Toggle Button in Topbar (Icon-Only) */
   .sound-pill {
     background: rgba(255,255,255,.12);
     border: 1px solid rgba(255,255,255,.28);
-    color: #E2EEF9;
-    font-size: 12px;
-    font-weight: 700;
-    padding: 5px 10px;
-    border-radius: 99px;
+    color: #FFFFFF;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 50%;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    justify-content: center;
     transition: all .15s;
   }
   .sound-pill:hover { background: rgba(255,255,255,.24); color: #fff; }
-  .sound-pill.is-muted { opacity: 0.72; background: rgba(15,23,42,.28); }
+  .sound-pill.is-muted { opacity: 0.68; background: rgba(15,23,42,.32); }
+  .sound-pill svg { display: block; width: 17px; height: 17px; }
 
   /* Lively Click Ripple & Spring Micro-Interactions */
   .ripple-host {
@@ -2645,7 +2646,7 @@
 
   /* ===== V15 UPGRADE: STAGE 1 + STAGE 2 + STAGE 4 (NORTH STAR) ===== */
 
-  /* 1. Topbar Font Scale (A- / A / A+) & PWA Install Pill */
+  /* 1. Topbar Font Scale (- / A / +) & PWA Install Pill */
   .font-scale-group {
     display: inline-flex;
     align-items: center;
@@ -2659,14 +2660,20 @@
     background: transparent;
     border: none;
     color: #E2EEF9;
-    font-size: 11.5px;
+    font-size: 13px;
     font-weight: 700;
-    padding: 3px 7px;
+    min-width: 26px;
+    height: 26px;
+    padding: 0 7px;
     border-radius: 99px;
     cursor: pointer;
-    line-height: 1.2;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
-  .fs-btn:hover { background: rgba(255,255,255,.2); color: #fff; }
+  .fs-btn.fs-step { font-size: 15px; font-weight: 800; }
+  .fs-btn:hover { background: rgba(255,255,255,.22); color: #fff; }
   .fs-btn.active { background: #fff; color: var(--navy); }
 
   .pwa-pill {
@@ -2822,26 +2829,27 @@
     top: 50%;
     transform: translateY(-50%);
     z-index: 4;
-    width: 30px;
-    height: 30px;
-    border-radius: 7px;
-    border: 1px solid var(--border);
-    background: #F8FAFC;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid transparent;
+    background: transparent;
     color: var(--navy);
-    font-size: 14px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     transition: all .15s ease;
   }
-  .voice-mic-btn:hover { background: var(--navy-soft); border-color: var(--navy); }
+  .voice-mic-btn svg { display: block; width: 19px; height: 19px; }
+  .voice-mic-btn:hover { background: var(--navy-soft); border-color: #C6DCEF; }
   .voice-mic-btn.listening {
     background: #DC2626;
     border-color: #DC2626;
     color: #FFFFFF;
     animation: micPulse 1.1s infinite;
   }
+  .voice-mic-btn.listening svg path { fill: #FFFFFF !important; }
   @keyframes micPulse {
     0% { box-shadow: 0 0 0 0 rgba(220,38,38,.45); }
     70% { box-shadow: 0 0 0 8px rgba(220,38,38,0); }
@@ -3483,15 +3491,15 @@
 
     <div class="topbar-right">
       <div class="font-scale-group" role="group" aria-label="Điều chỉnh cỡ chữ">
-        <button type="button" class="fs-btn" id="fsBtnDown" onclick="stepFontScale(-1)" title="Thu nhỏ chữ">A-</button>
-        <button type="button" class="fs-btn active" id="fsBtnReset" onclick="setFontScale('md')" title="Cỡ chữ mặc định">A</button>
-        <button type="button" class="fs-btn" id="fsBtnUp" onclick="stepFontScale(1)" title="Phóng to chữ">A+</button>
+        <button type="button" class="fs-btn fs-step" id="fsBtnDown" onclick="stepFontScale(-1)" title="Thu nhỏ chữ" aria-label="Thu nhỏ chữ">−</button>
+        <button type="button" class="fs-btn active" id="fsBtnReset" onclick="setFontScale('md')" title="Cỡ chữ mặc định" aria-label="Cỡ chữ mặc định">A</button>
+        <button type="button" class="fs-btn fs-step" id="fsBtnUp" onclick="stepFontScale(1)" title="Phóng to chữ" aria-label="Phóng to chữ">+</button>
       </div>
       <button type="button" class="pwa-pill" id="pwaInstallBtn" onclick="triggerPwaInstall()" title="Cài đặt lên màn hình chính như ứng dụng">
         <span>📲</span><span>Cài App</span>
       </button>
-      <button type="button" class="sound-pill" id="soundToggleBtn" onclick="toggleSoundFx()" title="Bật / Tắt âm thanh tương tác">
-        <span id="soundToggleIcon">🔊</span><span id="soundToggleTxt">Âm thanh</span>
+      <button type="button" class="sound-pill" id="soundToggleBtn" onclick="toggleSoundFx()" title="Bật / Tắt âm thanh tương tác" aria-label="Bật hoặc tắt âm thanh">
+        <span id="soundToggleIcon" aria-hidden="true"></span>
       </button>
       <button type="button" class="mode-topbar-chip" id="topbarModeChip" onclick="switchView('welcome')" title="Đổi chế độ hiển thị">
         <span id="topbarModeTxt">Chế độ: Người bệnh</span>
@@ -4828,13 +4836,18 @@
     }
   }
 
+  const SPEAKER_ON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+  const SPEAKER_OFF_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+
   function syncSoundBtnUI() {
     const btn = document.getElementById("soundToggleBtn");
     const icon = document.getElementById("soundToggleIcon");
-    const txt = document.getElementById("soundToggleTxt");
-    if (btn) btn.classList.toggle("is-muted", !soundEnabled);
-    if (icon) icon.textContent = soundEnabled ? "🔊" : "🔇";
-    if (txt) txt.textContent = soundEnabled ? "Âm thanh" : "Đã tắt";
+    if (btn) {
+      btn.classList.toggle("is-muted", !soundEnabled);
+      btn.title = soundEnabled ? "Đang bật âm thanh (bấm để tắt)" : "Đang tắt âm thanh (bấm để bật)";
+      btn.setAttribute("aria-label", soundEnabled ? "Tắt âm thanh" : "Bật âm thanh");
+    }
+    if (icon) icon.innerHTML = soundEnabled ? SPEAKER_ON_SVG : SPEAKER_OFF_SVG;
   }
 
   window.toggleSoundFx = function() {
@@ -7719,7 +7732,7 @@
       micBtn.className = "voice-mic-btn";
       micBtn.title = "Tìm kiếm bằng giọng nói (Tiếng Việt)";
       micBtn.setAttribute("aria-label", "Tìm kiếm bằng giọng nói");
-      micBtn.textContent = "🎤";
+      micBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#4285F4" d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path fill="#34A853" d="M11 18.92V22h2v-3.08c-.33.05-.66.08-1 .08s-.67-.03-1-.08z"/><path fill="#FBBC05" d="M7.05 11H5.04c0 2.02.81 3.85 2.13 5.19l1.42-1.42A4.98 4.98 0 0 1 7.05 11z"/><path fill="#EA4335" d="M12 16c-1.31 0-2.5-.51-3.41-1.33l-1.42 1.42A6.97 6.97 0 0 0 12 18c3.87 0 7-3.13 7-7h-2.01c0 2.76-2.24 5-4.99 5z"/></svg>';
 
       micBtn.addEventListener("click", () => {
         if (activeRecognition && activeMicBtn === micBtn) {
@@ -8785,7 +8798,11 @@
       }
 
       if (load) load.classList.add("visible");
-      const resp = await fetch("/.netlify/functions/scan-label", {
+      const cfgScanUrl = (window.NS_SUPABASE_CONFIG && typeof window.NS_SUPABASE_CONFIG.scanApiUrl === "string")
+        ? window.NS_SUPABASE_CONFIG.scanApiUrl.trim()
+        : "";
+      const scanEndpoint = cfgScanUrl || "/.netlify/functions/scan-label";
+      const resp = await fetch(scanEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -8801,9 +8818,13 @@
 
       if (!resp.ok) {
         if (resp.status === 404) {
+          const isGhPages = (location.hostname || "").indexOf("github.io") !== -1;
           showScanError(
-            `<b>Không tìm thấy hàm xử lý AI (404).</b><br>` +
-            `Kiểm tra lại xem trang Netlify đã được kết nối qua <b>GitHub</b> kèm thư mục <code>netlify/functions/scan-label.js</code> và tệp <code>netlify.toml</code> chưa (cách kéo-thả thủ công không kích hoạt được Netlify Functions).`
+            isGhPages && !cfgScanUrl
+              ? `<b>Trang GitHub Pages chỉ chạy web tĩnh, không chạy được hàm AI (404).</b><br>` +
+                `Để dùng Quét ảnh AI, hãy mở trang qua đường dẫn <b>Netlify</b> đã nối GitHub (có biến <code>GEMINI_API_KEY</code>) hoặc khai báo <code>scanApiUrl</code> trong tệp <code>supabase-config.js</code>.`
+              : `<b>Không tìm thấy hàm xử lý AI (404).</b><br>` +
+                `Kiểm tra lại xem trang Netlify đã được kết nối qua <b>GitHub</b> kèm tệp <code>netlify/functions/scan-label.js</code> và <code>netlify.toml</code> chưa.`
           );
         } else {
           showScanError(escapeHtml((parsed && parsed.error) || `Lỗi máy chủ AI (mã ${resp.status}). Vui lòng thử lại sau.`));
@@ -8941,7 +8962,8 @@
         rebuildIndexes();
         renderMedicineCabinetUI();
         const lbl = document.getElementById("jsonStatusLabel");
-        if (lbl) lbl.textContent = data.version_label ? ("☁️ " + data.version_label.slice(0, 18)) : "☁️ Dữ liệu trực tuyến";
+        const cleanVer = (data.version_label || "").replace(/[-_\s]*(?:ban[-_\s]*goc|bản[-_\s]*gốc)$/i, "").trim();
+        if (lbl) lbl.textContent = cleanVer ? ("☁️ " + cleanVer.slice(0, 18)) : "☁️ v17";
       }
     } catch (e) {
       // Giữ nguyên dữ liệu nhúng sẵn nếu mạng yếu hoặc chưa tạo bảng
@@ -9282,7 +9304,8 @@
           + (DB && DB.indirect_interactions ? DB.indirect_interactions.length : 0)
           + (DB && DB.tcm_direct_interactions ? DB.tcm_direct_interactions.length : 0);
         if (ds) {
-          st.innerHTML = `☁️ <b>Bản đang phát trực tuyến trên Supabase:</b> ${escapeHtml(ds.version_label || "main")} · Cập nhật lúc <b>${escapeHtml((ds.updated_at || "").slice(0, 16).replace("T", " "))}</b> bởi ${escapeHtml(ds.updated_by || "Admin")}.<br>📦 <b>Bộ dữ liệu đang mở trên trình duyệt:</b> ${curCount} cặp tương tác.`;
+          const cleanAdmVer = (ds.version_label || "v17").replace(/[-_\s]*(?:ban[-_\s]*goc|bản[-_\s]*gốc)$/i, "").trim() || "v17";
+          st.innerHTML = `☁️ <b>Bản đang phát trực tuyến trên Supabase:</b> ${escapeHtml(cleanAdmVer)} · Cập nhật lúc <b>${escapeHtml((ds.updated_at || "").slice(0, 16).replace("T", " "))}</b> bởi ${escapeHtml(ds.updated_by || "Admin")}.<br>📦 <b>Bộ dữ liệu đang mở trên trình duyệt:</b> ${curCount} cặp tương tác.`;
         } else {
           st.innerHTML = `Chưa có bản dữ liệu nào trên bảng <code>hdi_datasets</code> (web đang chạy bản nhúng mặc định gồm <b>${curCount}</b> cặp). Bạn có thể bấm nút bên dưới để đẩy bản đầu tiên lên Supabase.`;
         }
