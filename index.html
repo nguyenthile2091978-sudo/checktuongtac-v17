@@ -338,7 +338,7 @@
   }
   .ghost-layer, .real-input {
     position: absolute;
-    inset: 0;
+    top: 0; right: 0; bottom: 0; left: 0;
     width: 100%;
     height: 100%;
     padding: 0 64px 0 13px;
@@ -1398,7 +1398,7 @@
   .report-row:last-child { border-bottom: none; }
 
   /* ===== MODAL & TOAST ===== */
-  .modal-backdrop { position: fixed; inset: 0; background: rgba(16,42,67,.5); display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px; }
+  .modal-backdrop { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(16,42,67,.5); display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px; }
   .modal-backdrop.open { display: flex; }
   .modal-box { background: #fff; border-radius: 12px; max-width: 500px; width: 100%; padding: 20px 22px; box-shadow: 0 20px 44px rgba(16,42,67,.25); }
   .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
@@ -4775,14 +4775,15 @@
 
   /* ===== LIVELY UI SOUND EFFECTS (WEB AUDIO API) & CLICK RIPPLE ===== */
   const SOUND_KEY = "ns_sound_fx_v13";
-  let soundEnabled = (localStorage.getItem(SOUND_KEY) !== "off");
+  let soundEnabled = true;
+  try { soundEnabled = (localStorage.getItem(SOUND_KEY) !== "off"); } catch (e) { soundEnabled = true; }
   let audioCtx = null;
 
   function ensureAudioCtx() {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     if (!audioCtx) audioCtx = new AC();
-    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    if (audioCtx.state === "suspended" && typeof audioCtx.resume === "function") { const p = audioCtx.resume(); if (p && typeof p.catch === "function") p.catch(() => {}); }
     return audioCtx;
   }
 
@@ -5011,7 +5012,8 @@
   function shortSentence(str, maxLen = 145) {
     const clean = cleanUiText(str);
     if (!clean) return "";
-    const first = clean.split(/(?<=[.!?])\s+/)[0] || clean;
+    const firstMatch = clean.match(/^[\s\S]*?[.!?](?=\s|$)/);
+    const first = firstMatch ? firstMatch[0] : clean;
     if (first.length <= maxLen) return first;
     return first.slice(0, maxLen).replace(/\s+\S*$/, "") + "…";
   }
@@ -5255,7 +5257,7 @@
     });
     if (name !== "results" && typeof stopSpeakSummary === "function") stopSpeakSummary();
     if (name === "checker" || name === "tcm") startSpace = name;
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); }
   };
 
   window.goBackToSearch = function() {
@@ -6836,7 +6838,7 @@
     let actionRec = txt;
 
     // Split into sentences cleanly (respecting decimal numbers)
-    const sentences = txt.split(/(?<=[.!?])\s+(?=[A-ZÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚĂĐĨŨƠƯẠ-Ỹ])/).filter(Boolean);
+    const sentences = txt.replace(/([.!?])\s+(?=[A-ZÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚĂĐĨŨƠƯẠ-Ỹ])/g, "$1\u0000").split("\u0000").filter(Boolean);
     if (sentences.length >= 2 && evPrefixRe.test(sentences[0])) {
       let splitIdx = 1;
       if (sentences.length >= 3 && /^Chưa có dữ liệu không/i.test(sentences[1]) && !sentences[1].includes(";")) {
@@ -7401,7 +7403,7 @@
 
   /* ===== CONTACT & ERROR REPORT ===== */
   window.copyContactEmail = function() {
-    if (navigator.clipboard) navigator.clipboard.writeText(CONTACT_EMAIL).then(() => showToast("Đã sao chép: " + CONTACT_EMAIL));
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(CONTACT_EMAIL).then(() => showToast("Đã sao chép: " + CONTACT_EMAIL)).catch(() => showToast("Email: " + CONTACT_EMAIL));
     else showToast("Email: " + CONTACT_EMAIL);
   };
 
@@ -7413,7 +7415,7 @@
 
   function getSavedReports() {
     try { return JSON.parse(localStorage.getItem(REPORTS_KEY) || "[]"); }
-    catch { return []; }
+    catch (e) { return []; }
   }
 
   function renderSavedReports() {
@@ -7450,7 +7452,7 @@
       reporter_email: document.getElementById("repEmail").value.trim()
     });
     const latestReport = reps[reps.length - 1];
-    localStorage.setItem(REPORTS_KEY, JSON.stringify(reps));
+    try { localStorage.setItem(REPORTS_KEY, JSON.stringify(reps)); } catch (e) {}
     document.getElementById("reportForm").reset();
     renderSavedReports();
     submitReportToSupabase(latestReport);
@@ -7474,7 +7476,7 @@
   };
 
   window.clearSavedReports = function() {
-    localStorage.removeItem(REPORTS_KEY);
+    try { localStorage.removeItem(REPORTS_KEY); } catch (e) {}
     renderSavedReports();
     showToast("Đã xóa lịch sử báo lỗi.");
   };
@@ -7548,7 +7550,8 @@
   const FONT_SCALE_KEY = "ns_font_scale_v15";
   const FONT_LEVELS = ["sm", "md", "lg", "xl"];
   const FONT_LABELS = { sm: "Cỡ chữ nhỏ", md: "Cỡ chữ mặc định", lg: "Cỡ chữ lớn", xl: "Cỡ chữ rất lớn" };
-  let currentFontScale = localStorage.getItem(FONT_SCALE_KEY) || "md";
+  let currentFontScale = "md";
+  try { currentFontScale = localStorage.getItem(FONT_SCALE_KEY) || "md"; } catch (e) { currentFontScale = "md"; }
   if (!FONT_LEVELS.includes(currentFontScale)) currentFontScale = "md";
 
   function applyFontScaleUI(announce = false) {
@@ -8023,8 +8026,8 @@
     }
     if (!found) { showToast("Không tìm thấy dữ liệu cặp này để sao chép."); return; }
     const txt = formatSingleCitationText(found, type);
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(txt).then(() => showToast("✓ Đã sao chép tóm tắt & nguồn trích dẫn!"));
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => showToast("✓ Đã sao chép tóm tắt & nguồn trích dẫn!")).catch(() => showToast("Trình duyệt không hỗ trợ tự động sao chép."));
     } else {
       showToast("Trình duyệt không hỗ trợ tự động sao chép.");
     }
@@ -8050,8 +8053,8 @@
       out.push(`[KHUNG THẺ XÁM] ${fc.title} (Độ phủ ${fc.mapped_count}/${fc.total_herb_count} vị = ${fc.mapping_coverage_pct}%)`);
       (fc.directRows || []).forEach(r => { if (r.item) { out.push(formatSingleCitationText(r.item, "direct")); out.push(""); } });
     });
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(out.join("\n")).then(() => showToast("✓ Đã sao chép toàn bộ báo cáo chuyên môn!"));
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(out.join("\n")).then(() => showToast("✓ Đã sao chép toàn bộ báo cáo chuyên môn!")).catch(() => showToast("Trình duyệt không hỗ trợ tự động sao chép."));
     }
   };
 
